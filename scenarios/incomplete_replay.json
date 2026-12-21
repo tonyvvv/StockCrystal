@@ -1,0 +1,30 @@
+{
+  "apiVersion": "1.0",
+  "perspective": "recorder",
+  "limits": {"maxDepth": 3, "maxNodes": 100000, "maxTimeMs": 20000},
+  "state": {
+    "tick": 5400,
+    "players": [
+      {"id": "recorder", "pos": [-8.5, 1, 0.5], "health": 11.5, "absorption": 4, "armor": {"points": 20, "toughness": 12, "protection": 12, "blastProtection": 4, "featherFalling": 4}, "effects": {"resistance": 0},
+       "inventory": {"crystals": 40, "anchors": 3, "glowstone": 5, "pearls": 7, "totems": 2, "gapples": 5, "obsidian": 30}, "totemEquipped": true},
+      {"id": "other", "pos": [-4.5, 1, 2.5], "health": 16}
+    ],
+    "blocks": {
+      "bounds": {"min": [-14, 0, -8], "max": [8, 6, 8]},
+      "outside": "unknown",
+      "fills": [
+        {"from": [-14, 0, -8], "to": [8, 0, 8], "type": "obsidian"},
+        {"from": [-10, 1, -1], "to": [-8, 1, 1], "type": "obsidian"},
+        {"from": [3, 0, -8], "to": [8, 6, 8], "type": "unknown"}
+      ],
+      "list": [{"pos": [-9, 1, 0], "type": "air"}]
+    }
+  },
+  "events": [
+    {"tick": 5380, "actor": "recorder", "type": "place_anchor", "pos": [1, 1, 0]},
+    {"tick": 5382, "actor": "recorder", "type": "charge_anchor", "pos": [1, 1, 0]},
+    {"tick": 5384, "actor": "recorder", "type": "detonate_anchor", "pos": [1, 1, 0]},
+    {"tick": 5388, "actor": "recorder", "type": "throw_pearl", "pos": null},
+    {"tick": 5397, "actor": "recorder", "type": "pearl_land", "pos": [-9, 1, 0]}
+  ]
+}

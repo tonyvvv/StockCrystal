@@ -1,0 +1,135 @@
+{
+  "apiVersion": "1.0",
+  "perspective": "runner",
+  "limits": {
+    "maxDepth": 4,
+    "maxNodes": 300000,
+    "maxTimeMs": 30000
+  },
+  "state": {
+    "players": [
+      {
+        "id": "runner",
+        "pos": [
+          0.5,
+          1,
+          0.5
+        ],
+        "health": 9,
+        "absorption": 0,
+        "armor": {
+          "points": 20,
+          "toughness": 12,
+          "protection": 12,
+          "blastProtection": 4,
+          "featherFalling": 4
+        },
+        "effects": {
+          "resistance": 0
+        },
+        "inventory": {
+          "crystals": 0,
+          "anchors": 4,
+          "glowstone": 4,
+          "pearls": 8,
+          "totems": 1,
+          "gapples": 2,
+          "obsidian": 0
+        },
+        "totemEquipped": true,
+        "meleeDamage": 8
+      },
+      {
+        "id": "chaser",
+        "pos": [
+          2.5,
+          1,
+          0.5
+        ],
+        "health": 12,
+        "absorption": 0,
+        "armor": {
+          "points": 20,
+          "toughness": 12,
+          "protection": 12,
+          "blastProtection": 4,
+          "featherFalling": 4
+        },
+        "effects": {
+          "resistance": 0
+        },
+        "inventory": {
+          "crystals": 64,
+          "anchors": 8,
+          "glowstone": 8,
+          "pearls": 16,
+          "totems": 3,
+          "gapples": 8,
+          "obsidian": 64
+        },
+        "totemEquipped": true,
+        "meleeDamage": 8
+      }
+    ],
+    "blocks": {
+      "bounds": {
+        "min": [
+          -14,
+          0,
+          -8
+        ],
+        "max": [
+          8,
+          6,
+          8
+        ]
+      },
+      "fills": [
+        {
+          "from": [
+            -14,
+            0,
+            -8
+          ],
+          "to": [
+            8,
+            0,
+            8
+          ],
+          "type": "obsidian"
+        },
+        {
+          "from": [
+            -10,
+            1,
+            -1
+          ],
+          "to": [
+            -8,
+            1,
+            1
+          ],
+          "type": "obsidian"
+        }
+      ],
+      "list": [
+        {
+          "pos": [
+            -9,
+            1,
+            0
+          ],
+          "type": "air"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            0
+          ],
+          "type": "respawn_anchor_charged"
+        }
+      ]
+    }
+  }
+}

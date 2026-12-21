@@ -1,0 +1,19 @@
+{
+  "apiVersion": "1.0",
+  "perspective": "attacker",
+  "limits": {"maxDepth": 4, "maxNodes": 150000, "maxTimeMs": 20000},
+  "state": {
+    "players": [
+      {"id": "attacker", "pos": [0.5, 2, 0.5], "health": 20, "absorption": 0, "armor": {"points": 20, "toughness": 12, "protection": 12, "blastProtection": 4, "featherFalling": 4}, "effects": {"resistance": 0}, "inventory": {"crystals": 64, "anchors": 8, "glowstone": 8, "pearls": 16, "totems": 3, "gapples": 8, "obsidian": 64}, "totemEquipped": true, "meleeDamage": 8},
+      {"id": "holed", "pos": [3.5, 1, 0.5], "health": 14, "absorption": 0, "armor": {"points": 20, "toughness": 12, "protection": 12, "blastProtection": 4, "featherFalling": 4}, "effects": {"resistance": 0}, "inventory": {"crystals": 64, "anchors": 8, "glowstone": 8, "pearls": 16, "totems": 3, "gapples": 8, "obsidian": 64}, "totemEquipped": true, "meleeDamage": 8}
+    ],
+    "blocks": {
+      "bounds": {"min": [-12, 0, -12], "max": [12, 6, 12]},
+      "fills": [
+        {"from": [-12, 0, -12], "to": [12, 0, 12], "type": "bedrock"},
+        {"from": [-12, 1, -12], "to": [12, 1, 12], "type": "obsidian"}
+      ],
+      "list": [{"pos": [3, 1, 0], "type": "air"}]
+    }
+  }
+}

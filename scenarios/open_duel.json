@@ -1,0 +1,18 @@
+{
+  "apiVersion": "1.0",
+  "mode": "crystal_pvp",
+  "perspective": "attacker",
+  "limits": {"maxDepth": 4, "maxNodes": 150000, "maxTimeMs": 20000},
+  "state": {
+    "tick": 1200,
+    "dimension": "overworld",
+    "players": [
+      {"id": "attacker", "pos": [0.5, 1, 0.5], "health": 20, "absorption": 0, "armor": {"points": 20, "toughness": 12, "protection": 12, "blastProtection": 4, "featherFalling": 4}, "effects": {"resistance": 0}, "inventory": {"crystals": 64, "anchors": 8, "glowstone": 8, "pearls": 16, "totems": 3, "gapples": 8, "obsidian": 64}, "totemEquipped": true, "meleeDamage": 8},
+      {"id": "defender", "pos": [3.5, 1, 0.5], "health": 20, "absorption": 0, "armor": {"points": 20, "toughness": 12, "protection": 12, "blastProtection": 4, "featherFalling": 4}, "effects": {"resistance": 0}, "inventory": {"crystals": 64, "anchors": 8, "glowstone": 8, "pearls": 16, "totems": 3, "gapples": 8, "obsidian": 64}, "totemEquipped": true, "meleeDamage": 8}
+    ],
+    "blocks": {
+      "bounds": {"min": [-12, 0, -12], "max": [12, 6, 12]},
+      "fills": [{"from": [-12, 0, -12], "to": [12, 0, 12], "type": "obsidian"}]
+    }
+  }
+}
