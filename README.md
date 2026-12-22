@@ -19,6 +19,12 @@ Requires Java 17+. Dependencies: Gson (runtime), JUnit 4 (tests).
     ./gradlew installDist
     build/install/StockCrystal/bin/StockCrystal scenarios/open_duel.json
 
+    build/install/StockCrystal/bin/StockCrystal validate my-recording.json
+
+The first form analyses a position. The second compares the simulator with a recorded fight
+([docs/RECORDING.md](docs/RECORDING.md)) and lists where predicted damage, totem pops and pearl flight
+times differ from what the game did.
+
 The CLI reads a request from a file (or stdin) and prints the result. Exit code 2 means the request was
 rejected; the output is then `{"error": {"code", "path", "message"}}`.
 
@@ -31,6 +37,28 @@ From Java:
 
 `Engine` is stateless and thread-safe. The second argument is polled during search; return `true` to cancel.
 
+## In game
+
+`mod/` is a client-side Fabric mod for Minecraft 26.1.2 with the engine inside. It runs on the fight recordings
+that the [Crystal Analysis](../CrystalAnalysis) mod saves in `.minecraft/crystalanalysis/`. Build it with JDK 25:
+
+    gradlew.bat -p mod build
+
+Put `mod/build/libs/stockcrystal-0.2.0.jar` in your `mods` folder together with Fabric API for 26.1.2 (Fabric
+Loader 0.20.1 or newer) and the Crystal Analysis jar, which records the fights.
+
+These commands run the engine on a saved recording in the background and print a short summary in chat. The
+full JSON result is saved next to the recording.
+
+| Command | What it does |
+|---------|--------------|
+| `/stockcrystal validate [file]` | Compares the engine with your most recently saved recording, or the named file in the `crystalanalysis` folder, like `StockCrystal validate`. Counts each explosion once per player (reached or not) and lists how many differ in damage or totem pops, and how many pearl flight times differ. Report: `recording-...-validation.json` |
+| `/stockcrystal analyze <tick> [file]` | The engine's three best moves for you at that tick of the recording, with scores in rough health points. Full result, with lines and uncertainty: `recording-...-tick<N>.json` |
+
+They only read recordings, never the live game. One request runs at a time, and an analysis takes up to about
+5 seconds (the default search limits). Ticks count from 1 when a recording starts; there are no frames while
+nobody is in range or a player is dead.
+
 ## Layout
 
 | Package        | Role |
@@ -42,6 +70,7 @@ From Java:
 | `cpvp.search`  | Mode-independent iterative-deepening minimax with limits and cancellation |
 | `cpvp.pattern` | Action-pattern detectors over event sequences (never used for scoring) |
 | `cpvp.api`     | Versioned JSON API: validation in, results out |
+| `cpvp.validate`| Checks the simulator against recordings of real fights |
 | `cpvp.cli`     | Command-line wrapper |
 
 `scenarios/` holds representative positions; each one is also run by the test suite.

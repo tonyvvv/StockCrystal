@@ -44,7 +44,10 @@ final class CrystalGenerator {
                     if (dist(ex, ey, ez, x + 0.5, y + 0.5, z + 0.5) > r.placeReach || !w.inBounds(x, y, z)) continue;
                     byte b = w.get(x, y, z);
                     BlockPos pos = new BlockPos(x, y, z);
-                    if (b == World.ANCHOR_CHARGED && s.anchorsExplode) detonate.add(new DetonateAnchor(pos));
+                    if (b == World.ANCHOR_CHARGED && s.anchorsExplode) {
+                        detonate.add(new DetonateAnchor(pos));
+                        if (me.anchors > 0) detonate.add(new AirAnchor(pos));
+                    }
                     else if (b == World.ANCHOR && s.anchorsExplode && me.glowstone > 0) charge.add(new ChargeAnchor(pos));
                     else if ((b == World.OBSIDIAN || b == World.BEDROCK) && me.crystals > 0) {
                         Ranked k = crystalSpot(s, me, opp, x, y + 1, z, ex, ey, ez);
@@ -64,11 +67,11 @@ final class CrystalGenerator {
         anchorSpots.sort(BEST_FIRST);
         for (int i = 0; i < Math.min(r.maxAnchorPlacements, anchorSpots.size()); i++) out.add(new PlaceAnchor(anchorSpots.get(i).pos));
 
-        if (me.meleeDamage > 0 && dist(me.x, me.y, me.z, opp.x, opp.y, opp.z) <= r.meleeReach) out.add(new Melee());
+        if (me.meleeDamage > 0 && me.meleeReadyTick <= now && dist(me.x, me.y, me.z, opp.x, opp.y, opp.z) <= r.meleeReach) out.add(new Melee());
         if (me.totems > 0 && !me.totemEquipped) out.add(new EquipTotem());
         pearls(s, a, me, opp, now, out);
         surround(s, me, opp, out);
-        moves(s, me, opp, out);
+        if (!hasPending(s, a, Pending.LAND)) moves(s, me, opp, out); // no walking while knocked into the air
         if (me.gapples > 0 && !hasPending(s, a, Pending.GAPPLE)) out.add(new EatGapple());
         out.add(new Wait());
         return out;

@@ -1,0 +1,15 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'stockcrystal-mod'
+
+// The engine in the folder above is built along with the mod and packed into its jar (see build.gradle).
+includeBuild '..'

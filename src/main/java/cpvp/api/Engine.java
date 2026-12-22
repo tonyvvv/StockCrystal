@@ -24,7 +24,7 @@ import java.util.function.BooleanSupplier;
  */
 public final class Engine {
     public static final String API_VERSION = "1.0";
-    public static final String ENGINE_VERSION = "0.1.0";
+    public static final String ENGINE_VERSION = "0.2.0";
 
     private Engine() {}
 

@@ -27,7 +27,9 @@ final class CrystalSimulator {
         PlayerState p = s.players[a], opp = s.players[1 - a];
         int t = p.readyTick, cost;
         BlockPos pos = action.pos();
-        emit(ev, t, p, action.type(), pos);
+        // Events use raw names so replay data and simulated lines look the same to pattern detectors.
+        if (action instanceof AirAnchor) emit(ev, t, p, "detonate_anchor", pos);
+        else emit(ev, t, p, action.type(), action instanceof Melee ? BlockPos.of(opp.x, opp.y, opp.z) : pos);
 
         if (action instanceof PlaceCrystal) {
             p.crystals--;
@@ -50,6 +52,13 @@ final class CrystalSimulator {
             s.world = s.world.with(pos.x(), pos.y(), pos.z(), World.AIR); // the anchor is gone before the blast
             explode(s, pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5, r.anchorPower, t, ev);
             cost = r.detonateAnchorTicks;
+        } else if (action instanceof AirAnchor) {
+            s.world = s.world.with(pos.x(), pos.y(), pos.z(), World.AIR);
+            explode(s, pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5, r.anchorPower, t, ev);
+            p.anchors--;
+            s.world = s.world.with(pos.x(), pos.y(), pos.z(), World.ANCHOR);
+            emit(ev, t, p, "place_anchor", pos);
+            cost = r.detonateAnchorTicks;
         } else if (action instanceof Move) {
             double dx = pos.x() + 0.5 - p.x, dz = pos.z() + 0.5 - p.z;
             cost = Math.max(1, (int) Math.ceil(Math.sqrt(dx * dx + dz * dz) / r.walkBlocksPerTick))
@@ -68,6 +77,8 @@ final class CrystalSimulator {
             cost = r.placeBlockTicks;
         } else if (action instanceof Melee) {
             damage(s, opp, p.meleeDamage, Kind.MELEE, t, ev);
+            knockUp(s, 1 - a, t);
+            p.meleeReadyTick = t + r.meleeCooldownTicks;
             cost = r.meleeTicks;
         } else if (action instanceof EquipTotem) {
             p.totemEquipped = true;
@@ -102,12 +113,27 @@ final class CrystalSimulator {
                 p.x = to.x() + 0.5; p.y = to.y(); p.z = to.z() + 0.5;
                 emit(ev, due.tick(), p, "pearl_land", to);
                 damage(s, p, r.pearlDamage, Kind.FALL, due.tick(), ev);
+            } else if (due.kind().equals(Pending.LAND)) {
+                int x = (int) Math.floor(p.x), y = (int) Math.floor(p.y), z = (int) Math.floor(p.z);
+                for (int i = 0; i < 8 && !s.world.standable(x, y, z); i++) y--;
+                if (s.world.standable(x, y, z)) p.y = y;
             } else {
                 p.absorption = Math.max(p.absorption, r.gappleAbsorption);
                 p.resistance = Math.max(p.resistance, r.gappleResistance);
                 emit(ev, due.tick(), p, "gapple_eaten", null);
             }
         }
+    }
+
+    /** Knockback, vertical part only: a grounded victim with headroom is lifted and lands airborneTicks later. */
+    private void knockUp(GameState s, int victim, int tick) {
+        PlayerState v = s.players[victim];
+        if (!v.alive || r.knockbackLift <= 0) return;
+        for (Pending q : s.pending) if (q.owner() == victim && q.kind().equals(Pending.LAND)) return; // already airborne
+        int x = (int) Math.floor(v.x), z = (int) Math.floor(v.z);
+        if (!World.passable(s.world.get(x, (int) Math.floor(v.y + r.knockbackLift + Combat.HEIGHT), z))) return;
+        v.y += r.knockbackLift;
+        s.pending.add(new Pending(Pending.LAND, victim, null, tick + r.airborneTicks));
     }
 
     /** One blast plus any crystals it sets off, all in the same tick. */

@@ -13,6 +13,8 @@ public final class Actions {
     public record PlaceAnchor(BlockPos pos) implements Action { public String type() { return "place_anchor"; } }
     public record ChargeAnchor(BlockPos pos) implements Action { public String type() { return "charge_anchor"; } }
     public record DetonateAnchor(BlockPos pos) implements Action { public String type() { return "detonate_anchor"; } }
+    /** Detonates the charged anchor at pos and, in the same click, places a fresh anchor where it was ("airplace"). */
+    public record AirAnchor(BlockPos pos) implements Action { public String type() { return "air_anchor"; } }
     /** pos = destination feet cell (one block step, possibly up or down). */
     public record Move(BlockPos pos) implements Action { public String type() { return "move"; } }
     /** pos = intended landing feet cell. */

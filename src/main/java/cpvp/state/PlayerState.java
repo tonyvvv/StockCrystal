@@ -17,6 +17,7 @@ public final class PlayerState implements Cloneable {
 
     public int readyTick;                  // first tick this player may act again
     public int pearlReadyTick;             // pearl cooldown end
+    public int meleeReadyTick;             // attack cooldown end
     public int hurtTick = -1000;           // start of the current invulnerability window
     public double hurtAmount;              // largest raw hit inside that window
 

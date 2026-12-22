@@ -61,13 +61,18 @@ Block types: `air`, `obsidian`, `bedrock`, `solid` (any full block a blast can b
 netherite with Protection IV, a stocked kit, totem in hand) and lists the JSON path in
 `uncertainty.assumedFields`. Unobserved blocks should be sent as `unknown`, not guessed.
 
-Event `type` uses the action names below plus `pearl_land`. Events never affect search or scores.
+Event `type` uses the action names below plus `pearl_land`, `totem_pop` and `death` (for those two, `actor` is
+the player it happened to). A `melee` event's `pos` is the victim's feet cell. A `place_block` event marks a
+block placed during the fight (`ledge_crystal` needs one under its crystal). Events never affect search or scores.
+
+Pattern ids: `pearl_to_hole_after_anchor`, `d_tap`, `air_anchor`, `hit_crystal`, `ledge_crystal`, `double_anchor`,
+`triple_anchor` (definitions in MECHANICS.md).
 
 ## Result
 
 ```jsonc
 {
-  "apiVersion": "1.0", "engineVersion": "0.1.0", "mode": "crystal_pvp", "perspective": "p1", "tick": 1200,
+  "apiVersion": "1.0", "engineVersion": "0.2.0", "mode": "crystal_pvp", "perspective": "p1", "tick": 1200,
   "rootEval": {"score": 0.0, "factors": {"terminal": 0, "health": 0, "totems": 0, "totemEquipped": 0,
                                          "position": 0, "threat": 0, "resources": 0, "tempo": 0}},
   "candidates": [                      // every generated root action, best first
@@ -122,6 +127,7 @@ lists <= 10,000 entries. Requests beyond these are rejected.
 | `place_crystal` | cell the crystal occupies | needs obsidian/bedrock below |
 | `attack_crystal` | crystal's cell | detonates it |
 | `place_anchor`, `charge_anchor`, `detonate_anchor` | anchor block | three separate steps |
+| `air_anchor` | charged anchor block | detonates it and places a new anchor in the same spot in one click; appears in event lists as `detonate_anchor` + `place_anchor` |
 | `move` | destination feet cell | one block, may step up 1 or drop up to 3 |
 | `throw_pearl` | landing feet cell | lands later, see MECHANICS |
 | `place_block` | block position | obsidian beside the actor |

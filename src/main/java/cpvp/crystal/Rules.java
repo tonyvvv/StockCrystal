@@ -30,8 +30,13 @@ public final class Rules {
     public int equipTotemTicks = 2;
     public int eatGappleTicks = 32;
     public int throwPearlTicks = 2;
-    public int meleeTicks = 13;
+    public int meleeTicks = 1;
+    public int meleeCooldownTicks = 13;        // full-strength hits only; placing and hitting crystals is not delayed
     public int waitTicks = 2;
+
+    // Melee knockback: a hit lifts a grounded victim for a while (enables hit-crystal). 0 lift disables it.
+    public double knockbackLift = 1.0;
+    public int airborneTicks = 10;
     public double walkBlocksPerTick = 0.28;
     public int verticalMoveExtraTicks = 2;
 
@@ -64,7 +69,8 @@ public final class Rules {
         int[] ticks = {placeCrystalTicks, attackCrystalTicks, placeAnchorTicks, chargeAnchorTicks, detonateAnchorTicks,
                 placeBlockTicks, equipTotemTicks, eatGappleTicks, throwPearlTicks, meleeTicks, waitTicks};
         for (int t : ticks) if (t < 1 || t > 10000) return "action durations must be between 1 and 10000 ticks";
-        if (invulnerabilityTicks < 0 || verticalMoveExtraTicks < 0 || pearlCooldownTicks < 0) return "tick values must not be negative";
+        if (invulnerabilityTicks < 0 || verticalMoveExtraTicks < 0 || pearlCooldownTicks < 0 || meleeCooldownTicks < 0) return "tick values must not be negative";
+        if (!(knockbackLift >= 0 && knockbackLift <= 4) || airborneTicks < 1 || airborneTicks > 200) return "knockbackLift must be in [0, 4] and airborneTicks in 1..200";
         if (!(walkBlocksPerTick > 0) || !(pearlBlocksPerTick > 0)) return "speeds must be positive";
         if (!(pearlRange >= 0 && pearlRange <= 256) || !(pearlDamage >= 0)) return "pearlRange must be in [0, 256] and pearlDamage >= 0";
         if (!(totemAbsorption >= 0) || !(gappleAbsorption >= 0) || gappleResistance < 0 || !(eyeHeight >= 0 && eyeHeight <= 3)) return "consumable/eye values out of range";

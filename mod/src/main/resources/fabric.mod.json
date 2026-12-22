@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "stockcrystal",
+	"version": "${version}",
+	"name": "StockCrystal",
+	"description": "Runs the StockCrystal engine on Crystal PvP fights recorded with the Crystal Analysis mod. Client-side only.",
+	"authors": [],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"stockcrystal.StockCrystalClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

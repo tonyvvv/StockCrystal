@@ -172,12 +172,11 @@ public class SimulationTest {
 
     @Test
     public void slowActionsLetTheOpponentActSeveralTimes() {
-        GameState s = mode.apply(state(request()), new Melee(), null); // p0 busy for meleeTicks
-        assertTrue(s.players[1].health < 20);
+        GameState s = mode.apply(state(request()), new EatGapple(), null); // p0 busy for eatGappleTicks
         int opponentTurns = 0;
         while (s.actor() == 1) { s = mode.apply(s, new Wait(), null); opponentTurns++; }
-        assertEquals(mode.rules.meleeTicks, s.time());
-        assertTrue(opponentTurns >= mode.rules.meleeTicks / mode.rules.waitTicks);
+        assertEquals(mode.rules.eatGappleTicks, s.time());
+        assertTrue(opponentTurns >= mode.rules.eatGappleTicks / mode.rules.waitTicks);
     }
 
     @Test

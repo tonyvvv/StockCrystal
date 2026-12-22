@@ -6,6 +6,11 @@ import cpvp.action.Action;
 import cpvp.core.GameMode;
 import cpvp.pattern.GameEvent;
 import cpvp.pattern.PatternDetector;
+import cpvp.pattern.AirAnchorPlace;
+import cpvp.pattern.DTap;
+import cpvp.pattern.HitCrystal;
+import cpvp.pattern.LedgeCrystal;
+import cpvp.pattern.MultiAnchor;
 import cpvp.pattern.PearlToHoleAfterAnchor;
 import cpvp.state.GameState;
 import java.util.List;
@@ -37,7 +42,7 @@ public final class CrystalMode implements GameMode {
     @Override public GameState apply(GameState state, Action action, List<GameEvent> events) { return simulator.apply(state, action, events); }
     @Override public String[] factorNames() { return CrystalEvaluator.NAMES; }
     @Override public double[] factors(GameState state, int perspective) { return evaluator.factors(state, perspective); }
-    @Override public List<PatternDetector> patterns() { return List.of(new PearlToHoleAfterAnchor()); }
+    @Override public List<PatternDetector> patterns() { return List.of(new PearlToHoleAfterAnchor(), new DTap(), new AirAnchorPlace(), new HitCrystal(), new LedgeCrystal(), new MultiAnchor()); }
 
     @Override
     public JsonObject describeConfig() {
