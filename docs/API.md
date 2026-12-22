@@ -63,10 +63,13 @@ netherite with Protection IV, a stocked kit, totem in hand) and lists the JSON p
 
 Event `type` uses the action names below plus `pearl_land`, `totem_pop` and `death` (for those two, `actor` is
 the player it happened to). A `melee` event's `pos` is the victim's feet cell. A `place_block` event marks a
-block placed during the fight (`ledge_crystal` needs one under its crystal). Events never affect search or scores.
+block placed during the fight (`ledge_crystal` needs one under its crystal; `hit_crystal` lists it as a step).
+Request events carry no exact player positions, only block cells, so `hit_crystal` cannot tell whether the victim
+was in the air (note `airborne_unknown`) and `flower_anchor` cannot tell whether the anchor was at the placer's head
+level (note `actor_pos_unknown`); each counts that part as 0.5. Events never affect search or scores.
 
 Pattern ids: `pearl_to_hole_after_anchor`, `d_tap`, `air_anchor`, `hit_crystal`, `ledge_crystal`, `double_anchor`,
-`triple_anchor` (definitions in MECHANICS.md).
+`triple_anchor`, `flower_anchor` (definitions in MECHANICS.md).
 
 ## Result
 

@@ -8,6 +8,7 @@ import cpvp.state.BlockPos;
 import cpvp.state.GameState;
 import cpvp.state.Pending;
 import cpvp.state.PlayerState;
+import cpvp.state.Vec3;
 import cpvp.state.World;
 import java.util.ArrayDeque;
 import java.util.Collections;
@@ -192,6 +193,6 @@ final class CrystalSimulator {
     }
 
     private static void emit(List<GameEvent> ev, int tick, PlayerState p, String type, BlockPos pos) {
-        if (ev != null) ev.add(new GameEvent(tick, p == null ? null : p.id, type, pos));
+        if (ev != null) ev.add(p == null ? new GameEvent(tick, null, type, pos) : new GameEvent(tick, p.id, type, pos, null, new Vec3(p.x, p.y, p.z)));
     }
 }

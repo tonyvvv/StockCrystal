@@ -12,15 +12,20 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Observed sequence: a player melee-hits the opponent, then places a crystal and detonates it while the knockback
- * still matters ("hit-crystal"). The melee event's pos is the victim's cell. confidence = timing x geometry:
+ * A hit-crystal as players define it: hit the opponent into the air, then place a crystal (on obsidian put down for it,
+ * or already there) and blow it up while they are still in the air. Observed steps, all by one player:
+ *   melee -> [place_block: the crystal's obsidian, when it goes down after the hit] -> place_crystal -> attack_crystal,
+ *   with the victim in the air when it goes off (feet not at a whole block's height, as a replay records them).
+ * The melee event's pos is the victim's cell; the hit is the last one before the crystal was placed.
+ * confidence = timing x geometry x airborne:
  *   timing    1 when the detonation follows the hit within fullConfidenceTicks, falling linearly to 0 at maxGapTicks
  *   geometry  1 when the crystal is within 2 columns of the victim's (including diagonals), 0.5 three columns away,
  *             0 further; 0.5 when the victim's position was not recorded. Measured where the victim is when the crystal
  *             goes off if the attack knows it (players place it where the knockback is taking them), else where they were hit
+ *   airborne  1 in the air when it goes off, 0 standing; 0.5 when the attack does not say where they were (note airborne_unknown)
  * Each hit makes at most one move, with the first crystal after it that scores. Later crystals of that hit (spam, another
  * spot, a pause) are its follow-up, and so are further hits before that crystal went off. The move is a {@link LedgeCrystal}
- * instead, with the same confidence, when the victim was on a ledge beside that crystal. Both are decided here, once.
+ * instead, scored by timing x geometry, when the victim was on a ledge beside that crystal. Both are decided here, once.
  */
 public final class HitCrystal implements PatternDetector {
     public static final String ID = "hit_crystal";
@@ -45,18 +50,21 @@ public final class HitCrystal implements PatternDetector {
             GameEvent boom = events.get(i);
             if (!boom.type().equals("attack_crystal") || boom.actor() == null || boom.pos() == null) continue;
             String spot = boom.actor() + " " + boom.pos();
-            GameEvent place = null, hit = null, late = null; // walking back: the crystal's placement, then the hit before it
-            for (int j = i - 1; j >= 0 && hit == null && boom.tick() - events.get(j).tick() < maxGapTicks; j--) {
+            BlockPos c = boom.pos(), base = new BlockPos(c.x(), c.y() - 1, c.z());
+            GameEvent place = null, obsidian = null; // walking back: the crystal's placement and the obsidian under it
+            List<GameEvent> melees = new ArrayList<>(); // the actor's hits, latest first
+            for (int j = i - 1; j >= 0 && boom.tick() - events.get(j).tick() < maxGapTicks; j--) {
                 GameEvent e = events.get(j);
+                if (obsidian == null && e.type().equals("place_block") && base.equals(e.pos()) && (e.actor() == null || e.actor().equals(boom.actor())))
+                    obsidian = e; // the attacker's, or someone's: a replay does not know who placed a block
                 if (!boom.actor().equals(e.actor())) continue;
-                if (place == null && e.type().equals("place_crystal") && boom.pos().equals(e.pos())) {
-                    place = e;
-                    if (late != null && late.tick() == e.tick()) hit = late; // recordings list a tick's hit after its placements
-                } else if (e.type().equals("melee")) {
-                    if (place != null) hit = e;
-                    else late = e;
-                }
+                if (place == null && e.type().equals("place_crystal") && c.equals(e.pos())) place = e;
+                else if (e.type().equals("melee")) melees.add(e);
             }
+            // The hit: the last one before the crystal was placed. Ticks decide, not list order: recordings list a tick's
+            // hits after its placements.
+            GameEvent hit = place == null ? null : latest(melees, place.tick());
+            boolean obsidianAfterHit = hit != null && obsidian != null && obsidian.tick() >= hit.tick() && obsidian.tick() <= place.tick();
             Integer last = spots.get(spot);
             if (hit != null ? used.contains(hit) : last != null && boom.tick() - last <= followUpTicks) {
                 spots.put(spot, boom.tick()); // follow-up of a move
@@ -64,10 +72,7 @@ public final class HitCrystal implements PatternDetector {
             }
             // the actor's hits that show where the victim stood: this move's, or without one any just before the crystal
             List<GameEvent> hits = new ArrayList<>();
-            for (int j = i - 1; j >= 0 && boom.tick() - events.get(j).tick() < maxGapTicks; j--) {
-                GameEvent e = events.get(j);
-                if (e.type().equals("melee") && boom.actor().equals(e.actor()) && !used.contains(e) && (hit == null || e.tick() >= hit.tick())) hits.add(e);
-            }
+            for (GameEvent e : melees) if (!used.contains(e) && (hit == null || e.tick() >= hit.tick())) hits.add(e);
             double ledge = LedgeCrystal.geometry(events, i, world, hits);
 
             if (hit == null) { // a ledge crystal on its own, or nothing
@@ -82,23 +87,41 @@ public final class HitCrystal implements PatternDetector {
             double timing = PatternDetector.timing(boom.tick() - hit.tick(), fullConfidenceTicks, maxGapTicks);
             double geometry = 0.5;
             Vec3 seen = boom.opponentPos();
-            BlockPos v = seen != null ? BlockPos.of(seen.x(), seen.y(), seen.z()) : hit.pos(), c = boom.pos();
+            BlockPos v = seen != null ? BlockPos.of(seen.x(), seen.y(), seen.z()) : hit.pos();
             if (v == null) notes.add("victim_position_unknown");
             else {
                 int d = Math.max(Math.abs(c.x() - v.x()), Math.abs(c.z() - v.z()));
                 geometry = d <= 2 ? 1 : d == 3 ? 0.5 : 0;
             }
-            double confidence = timing * geometry;
-            if (confidence <= 0) continue;
-            used.addAll(hits);
-            spots.put(spot, boom.tick());
             Map<String, Double> parts = new LinkedHashMap<>();
             parts.put("timing", timing);
             parts.put("geometry", geometry);
+            double confidence = timing * geometry;
+            if (ledge < 1) {
+                double airborne = seen == null ? 0.5 : inAir(seen) ? 1 : 0;
+                if (seen == null) notes.add("airborne_unknown");
+                parts.put("airborne", airborne);
+                confidence *= airborne;
+            }
             parts.put("gapTicks", (double) (boom.tick() - hit.tick()));
+            if (confidence <= 0) continue;
+            used.addAll(hits);
+            spots.put(spot, boom.tick());
             out.add(ledge == 1 ? new PatternMatch(LedgeCrystal.ID, confidence, parts, List.of(hit, boom), notes)
-                    : new PatternMatch(ID, confidence, parts, List.of(hit, place, boom), notes));
+                    : new PatternMatch(ID, confidence, parts, obsidianAfterHit ? List.of(hit, obsidian, place, boom) : List.of(hit, place, boom), notes));
         }
         return out;
+    }
+
+    /** The latest of {@code melees} (latest first) at or before {@code tick}, or null. */
+    private static GameEvent latest(List<GameEvent> melees, int tick) {
+        for (GameEvent e : melees) if (e.tick() <= tick) return e;
+        return null;
+    }
+
+    /** Feet not resting on a block: a replay gives a standing player's feet a whole-block height. */
+    // shortcut: someone standing on a slab or another part-height block reads as in the air; check the block below if arenas have them
+    static boolean inAir(Vec3 v) {
+        return Math.abs(v.y() - Math.round(v.y())) > LedgeCrystal.ON_GROUND;
     }
 }

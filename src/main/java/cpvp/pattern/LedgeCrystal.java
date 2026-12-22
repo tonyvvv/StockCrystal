@@ -21,7 +21,8 @@ import java.util.List;
  */
 public final class LedgeCrystal implements PatternDetector {
     public static final String ID = "ledge_crystal";
-    private static final double HALF_WIDTH = 0.3, ON_GROUND = 1e-4; // a player is 0.6 wide; standing feet are exactly on a block
+    private static final double HALF_WIDTH = 0.3; // a player is 0.6 wide
+    static final double ON_GROUND = 1e-4; // standing feet are exactly on a block
     private final HitCrystal moves = new HitCrystal(); // decides both labels, with HitCrystal's default settings
 
     @Override public String id() { return ID; }

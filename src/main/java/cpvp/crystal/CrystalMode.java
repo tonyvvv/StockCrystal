@@ -8,6 +8,7 @@ import cpvp.pattern.GameEvent;
 import cpvp.pattern.PatternDetector;
 import cpvp.pattern.AirAnchorPlace;
 import cpvp.pattern.DTap;
+import cpvp.pattern.FlowerAnchor;
 import cpvp.pattern.HitCrystal;
 import cpvp.pattern.LedgeCrystal;
 import cpvp.pattern.MultiAnchor;
@@ -42,7 +43,11 @@ public final class CrystalMode implements GameMode {
     @Override public GameState apply(GameState state, Action action, List<GameEvent> events) { return simulator.apply(state, action, events); }
     @Override public String[] factorNames() { return CrystalEvaluator.NAMES; }
     @Override public double[] factors(GameState state, int perspective) { return evaluator.factors(state, perspective); }
-    @Override public List<PatternDetector> patterns() { return List.of(new PearlToHoleAfterAnchor(), new DTap(), new AirAnchorPlace(), new HitCrystal(), new LedgeCrystal(), new MultiAnchor()); }
+    @Override public List<PatternDetector> patterns() {
+        FlowerAnchor flower = new FlowerAnchor();
+        flower.airborneTicks = rules.airborneTicks; // a player this mode's hits lift is not standing
+        return List.of(new PearlToHoleAfterAnchor(), new DTap(), new AirAnchorPlace(), new HitCrystal(), new LedgeCrystal(), new MultiAnchor(), flower);
+    }
 
     @Override
     public JsonObject describeConfig() {

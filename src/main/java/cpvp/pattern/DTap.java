@@ -12,7 +12,8 @@ import java.util.Set;
  * ("d-tap" / double tap). confidence = timing x attribution:
  *   timing       1 when death follows the pop within fullConfidenceTicks, falling linearly to 0 at maxGapTicks
  *   attribution  1 when both hits come from the same other player, 0.7 when an attacker is unknown,
- *                0.5 when the two hits come from different players
+ *                0.5 when the two hits come from different players (a pop or kill by the victim's own crystal or anchor
+ *                is a hit they landed themselves)
  */
 public final class DTap implements PatternDetector {
     public static final String ID = "d_tap";
@@ -40,7 +41,12 @@ public final class DTap implements PatternDetector {
             GameEvent pop = events.get(p);
             double timing = PatternDetector.timing(death.tick() - pop.tick(), fullConfidenceTicks, maxGapTicks);
 
-            GameEvent first = lastAttack(events, p, -1, victim), second = lastAttack(events, d, p, victim);
+            GameEvent first = lastAttack(events, p, -1, victim, true), second = lastAttack(events, d, p, victim, true);
+            if (first != null && second != null && victim.equals(first.actor()) && victim.equals(second.actor())) {
+                // both their own blasts: the rule names no case for that, so the other players' latest attacks count
+                first = lastAttack(events, p, -1, victim, false);
+                second = lastAttack(events, d, p, victim, false);
+            }
             List<String> notes = new ArrayList<>();
             double attribution = 1;
             if (first == null || second == null || first.actor() == null || second.actor() == null) {
@@ -67,12 +73,19 @@ public final class DTap implements PatternDetector {
         return out;
     }
 
-    /** Latest attack by someone other than the victim with index in (after, before). */
-    private static GameEvent lastAttack(List<GameEvent> events, int before, int after, String victim) {
+    /**
+     * The hit with index in (after, before): the latest attack by another player or, with ownBlasts, the victim's own crystal
+     * or anchor blast when that is later; another player's attack in the same tick wins. Their own melee cannot hit them.
+     */
+    private static GameEvent lastAttack(List<GameEvent> events, int before, int after, String victim, boolean ownBlasts) {
+        GameEvent own = null;
         for (int i = before - 1; i > after; i--) {
             GameEvent e = events.get(i);
-            if (ATTACKS.contains(e.type()) && !victim.equals(e.actor())) return e;
+            if (!ATTACKS.contains(e.type())) continue;
+            if (own != null && e.tick() != own.tick()) break;
+            if (!victim.equals(e.actor())) return e;
+            if (ownBlasts && own == null && !e.type().equals("melee")) own = e;
         }
-        return null;
+        return own;
     }
 }
